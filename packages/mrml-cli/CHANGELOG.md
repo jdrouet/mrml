@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.5](https://github.com/jdrouet/mrml/compare/mrml-cli-v1.7.4...mrml-cli-v1.7.5) - 2026-12-12
+
+### Other
+
+- update Cargo.lock dependencies
+
 ## [1.7.4](https://github.com/jdrouet/mrml/compare/mrml-cli-v1.7.3...mrml-cli-v1.7.4) - 2026-11-20
 
 ### Other
