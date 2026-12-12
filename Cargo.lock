@@ -1529,7 +1529,7 @@ dependencies = [
 
 [[package]]
 name = "mrml-cli"
-version = "1.7.4"
+version = "1.7.5"
 dependencies = [
  "clap",
  "env_logger",
