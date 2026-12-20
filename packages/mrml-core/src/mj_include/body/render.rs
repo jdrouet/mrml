@@ -3,6 +3,35 @@ use crate::helper::size::Pixel;
 use crate::prelude::render::*;
 
 impl MjIncludeBodyChild {
+    /// Number of child slots the child takes in the fragment child list: an
+    /// `mj-include` is replaced by the children of its fragment (recursively).
+    /// Mirrors `MjBodyChild::slot_count`.
+    pub(crate) fn slot_count(&self) -> usize {
+        match self {
+            Self::MjInclude(include) => include
+                .0
+                .children
+                .iter()
+                .map(|child| child.slot_count())
+                .sum(),
+            _ => 1,
+        }
+    }
+
+    /// Same as [`slot_count`](Self::slot_count), counting only the raw
+    /// slots.
+    pub(crate) fn raw_slot_count(&self) -> usize {
+        match self {
+            Self::MjInclude(include) => include
+                .0
+                .children
+                .iter()
+                .map(|child| child.raw_slot_count())
+                .sum(),
+            _ => usize::from(self.is_raw()),
+        }
+    }
+
     pub(crate) fn as_renderable<'render, 'root: 'render>(
         &'root self,
     ) -> &'root (dyn Renderable<'render, 'root> + 'root) {
@@ -16,6 +45,7 @@ impl MjIncludeBodyChild {
             Self::MjGroup(elt) => elt,
             Self::MjHero(elt) => elt,
             Self::MjImage(elt) => elt,
+            Self::MjInclude(elt) => elt,
             Self::MjNavbar(elt) => elt,
             Self::MjRaw(elt) => elt,
             Self::MjSection(elt) => elt,
@@ -82,9 +112,11 @@ impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, ()> {
         // Forwarding the fragment-internal counts instead would make, e.g.,
         // a column included inside a section believe it is the only column
         // of that section.
-        for (index, child) in self.element.0.children.iter().enumerate() {
+        let mut index = self.index;
+        for child in self.element.0.children.iter() {
             let mut renderer = child.renderer(self.context());
-            renderer.set_index(self.index + index);
+            renderer.set_index(index);
+            index += child.slot_count();
             renderer.set_siblings(self.siblings);
             renderer.set_raw_siblings(self.raw_siblings);
             renderer.set_container_width(self.container_width);

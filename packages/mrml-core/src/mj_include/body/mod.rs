@@ -24,6 +24,8 @@ pub enum MjIncludeBodyChild {
     MjGroup(crate::mj_group::MjGroup),
     MjHero(crate::mj_hero::MjHero),
     MjImage(crate::mj_image::MjImage),
+    /// An include nested in an included fragment, like `MjBodyChild`.
+    MjInclude(MjIncludeBody),
     MjNavbar(crate::mj_navbar::MjNavbar),
     MjRaw(crate::mj_raw::MjRaw),
     MjSection(crate::mj_section::MjSection),
