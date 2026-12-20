@@ -550,9 +550,9 @@ checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 
 [[package]]
 name = "css-inline"
-version = "0.25.0"
+version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d6e74c3b82760bba679830a24c099276d77873f55095e2dc047be13cf188546c"
+checksum = "250a624e0b052397f143a827a84c764ba8d9a330e01853a8078e5875226fcbf9"
 dependencies = [
  "cssparser 0.38.0",
  "hashbrown",
