@@ -78,7 +78,7 @@ impl Mjml {
                 .map(|s| s.as_ref())
                 .collect::<String>();
 
-            let inliner = css_inline::CSSInliner::options()
+            let inliner = css_inline::CssInliner::options()
                 .inline_style_tags(false)
                 .keep_link_tags(true)
                 .keep_style_tags(true)
