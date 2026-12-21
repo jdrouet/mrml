@@ -216,7 +216,17 @@ cd packages/mrml-core
 cargo bench
 ```
 
-Benchmarks use [Criterion](https://github.com/bheisler/criterion.rs) and are located in `packages/mrml-core/benches/`.
+Benchmarks use [Criterion](https://github.com/bheisler/criterion.rs) through the [CodSpeed compatibility layer](https://codspeed.io/docs/benchmarks/rust/criterion) and are located in `packages/mrml-core/benches/`:
+
+- `basic.rs`: parse and render one small template per component (`component/*`).
+- `template.rs`: full templates from `resources/template/`, split into `parse_and_render/*`, `parse/*`, `render/*`, `print/*` and `json/*`.
+
+The `codspeed.yml` workflow runs them on every pull request and on `main` with [CodSpeed](https://app.codspeed.io/jdrouet/mrml), which reports performance changes on the pull request. To run them the same way locally, install [cargo-codspeed](https://crates.io/crates/cargo-codspeed) and the [CodSpeed CLI](https://codspeed.io/docs/cli), then:
+
+```bash
+cargo codspeed build -m simulation -p mrml
+codspeed run -m simulation -- cargo codspeed run -m simulation -p mrml
+```
 
 ---
 
@@ -233,6 +243,7 @@ All workflows are in `.github/workflows/`. Key workflows:
 | `mrml-wasm-main.yml` | Changes to mrml-wasm | WASM build and integration tests |
 | `commit-lint.yml` | PR | Validate conventional commit format |
 | `security-audit.yml` | Cargo.toml/lock changes | Security vulnerability scan |
+| `codspeed.yml` | PR, push to main | Run mrml-core benchmarks with CodSpeed |
 
 ---
 
