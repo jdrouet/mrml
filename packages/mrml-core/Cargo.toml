@@ -59,12 +59,12 @@ enum-as-inner = { version = "0.7", optional = true }
 
 [dev-dependencies]
 concat-idents = "1.1"
-criterion = "0.8"
 html-compare = { version = "0.1", path = "./lib/html-compare" }
 similar-asserts = { workspace = true }
 mockito = "1.5"
 tokio = { version = "1.0", features = ["full"] }
 tokio-test = { version = "0.4" }
+criterion = { version = "6.2.0", package = "codspeed-criterion-compat" }
 
 [[bench]]
 name = "basic"
@@ -76,4 +76,4 @@ required-features = ["parse", "render"]
 name = "template"
 path = "benches/template.rs"
 harness = false
-required-features = ["parse", "render"]
+required-features = ["json", "parse", "print", "render"]
