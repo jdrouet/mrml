@@ -3,7 +3,7 @@ mod json;
 #[cfg(feature = "print")]
 mod print;
 #[cfg(feature = "render")]
-mod render;
+pub(crate) mod render;
 
 use std::marker::PhantomData;
 

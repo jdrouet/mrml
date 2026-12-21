@@ -65,6 +65,17 @@ mockito = "1.5"
 tokio = { version = "1.0", features = ["full"] }
 tokio-test = { version = "0.4" }
 criterion = { version = "6.2.0", package = "codspeed-criterion-compat" }
+dhat = "0.3"
+
+[[example]]
+name = "allocs"
+path = "examples/allocs.rs"
+required-features = ["parse", "render"]
+
+[[example]]
+name = "counts"
+path = "examples/counts.rs"
+required-features = ["parse", "render"]
 
 [[bench]]
 name = "basic"

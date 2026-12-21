@@ -1,10 +1,11 @@
 use super::{MjNavbarLink, NAME};
 use crate::helper::size::Pixel;
+use crate::mj_raw::MjRawChildRenderer;
 use crate::prelude::hash::Map;
 use crate::prelude::render::*;
 
 #[derive(Default)]
-struct MjNavbarLinkExtra<'a> {
+pub(crate) struct MjNavbarLinkExtra<'a> {
     attributes: Map<&'a str, &'a str>,
 }
 
@@ -63,7 +64,7 @@ impl<'root> Renderer<'root, MjNavbarLink, MjNavbarLinkExtra<'root>> {
 
         link.render_open(&mut cursor.buffer)?;
         for child in self.element.children.iter() {
-            let renderer = child.renderer(self.context());
+            let renderer = MjRawChildRenderer::new(child, self.context());
             renderer.render(cursor)?;
         }
         link.render_close(&mut cursor.buffer);

@@ -2,6 +2,7 @@ use std::borrow::Cow;
 
 use super::{MjGroup, NAME};
 use crate::helper::size::{Pixel, Size};
+use crate::mj_body::MjBodyChildRenderer;
 use crate::prelude::render::*;
 
 impl<'root> Renderer<'root, MjGroup, ()> {
@@ -91,7 +92,7 @@ impl<'root> Renderer<'root, MjGroup, ()> {
 
         let mut index = 0;
         for child in self.element.children.iter() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjBodyChildRenderer::new(child, self.context());
             renderer.set_index(index);
             index += child.slot_count();
             renderer.set_siblings(siblings);

@@ -11,6 +11,8 @@ mod render;
 use std::marker::PhantomData;
 
 pub use children::MjRawChild;
+#[cfg(feature = "render")]
+pub(crate) use children::MjRawChildRenderer;
 
 use crate::prelude::{Component, StaticTag};
 

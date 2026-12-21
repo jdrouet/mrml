@@ -1,5 +1,6 @@
 use super::{MjRaw, MjRawChild, NAME};
 use crate::helper::size::Pixel;
+use crate::mj_raw::MjRawChildRenderer;
 use crate::prelude::render::*;
 
 impl<'render, 'root: 'render> Renderable<'render, 'root> for MjRawChild {
@@ -32,7 +33,7 @@ impl<'root> Render<'root> for Renderer<'root, MjRaw, ()> {
     fn render(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
         let siblings = self.element.children.len();
         for (index, child) in self.element.children.iter().enumerate() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjRawChildRenderer::new(child, self.context());
             renderer.set_index(index);
             renderer.set_siblings(siblings);
             renderer.set_raw_siblings(siblings);

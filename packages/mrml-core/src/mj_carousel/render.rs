@@ -1,6 +1,10 @@
 use super::{MjCarousel, MjCarouselChild, NAME};
+use crate::comment::Comment;
 use crate::helper::size::{Pixel, Size};
 use crate::helper::style::Style;
+use crate::mj_carousel_image::render::MjCarouselImageExtra;
+use crate::mj_carousel_image::MjCarouselImage;
+use crate::prelude::hash::Map;
 use crate::prelude::render::*;
 
 impl MjCarouselChild {
@@ -24,12 +28,19 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjCarouselChild {
     }
 }
 
+render_dispatch! {
+    MjCarouselChildRenderer,
+    MjCarouselChild,
+    MjCarouselImage(MjCarouselImage, MjCarouselImageExtra<'root>) => |c, e| Renderer::new(c, e, MjCarouselImageExtra { attributes: Map::default() }),
+    Comment(Comment, ()) => |c, e| Renderer::new(c, e, ()),
+}
+
 fn repeat(count: usize, value: &str) -> String {
     (0..count).map(|_idx| value).collect::<Vec<_>>().join("")
 }
 
-struct MjCarouselExtra {
-    id: String,
+pub(crate) struct MjCarouselExtra {
+    pub(crate) id: String,
 }
 
 impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
@@ -100,7 +111,7 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
         let tb_border_radius = self.attribute("tb-border-radius");
 
         for (index, child) in self.element.children.iter().enumerate() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjCarouselChildRenderer::new(child, self.context());
             renderer.add_extra_attribute("carousel-id", &self.extra.id);
             renderer.maybe_add_extra_attribute("border-radius", border_radius);
             renderer.maybe_add_extra_attribute("tb-border", tb_border);
@@ -121,7 +132,7 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
             let tb_border_radius = self.attribute("tb-border-radius");
 
             for (index, child) in self.element.children.iter().enumerate() {
-                let mut renderer = child.renderer(self.context());
+                let mut renderer = MjCarouselChildRenderer::new(child, self.context());
                 renderer.add_extra_attribute("carousel-id", &self.extra.id);
                 renderer.maybe_add_extra_attribute("border-radius", border_radius);
                 renderer.maybe_add_extra_attribute("tb-border", tb_border);
@@ -184,7 +195,7 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
         div.render_open(&mut cursor.buffer)?;
 
         for (index, child) in self.element.children.iter().enumerate() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjCarouselChildRenderer::new(child, self.context());
             renderer.add_extra_attribute("carousel-id", &self.extra.id);
             renderer.maybe_add_extra_attribute("border-radius", self.attribute("border-radius"));
             renderer.maybe_add_extra_attribute("tb-border", self.attribute("tb-border"));
@@ -239,7 +250,13 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
             .iter()
             .find_map(|child| child.as_mj_carousel_image())
         {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = Renderer::new(
+                self.context(),
+                child,
+                MjCarouselImageExtra {
+                    attributes: Map::default(),
+                },
+            );
             renderer.add_extra_attribute("carousel-id", &self.extra.id);
             renderer.maybe_add_extra_attribute("border-radius", self.attribute("border-radius"));
             renderer.maybe_add_extra_attribute("tb-border", self.attribute("tb-border"));

@@ -38,6 +38,37 @@ pub enum MjIncludeBodyChild {
     Text(crate::text::Text),
 }
 
+#[cfg(feature = "render")]
+use crate::prelude::hash::Map;
+#[cfg(feature = "render")]
+use crate::prelude::render::{render_dispatch, Renderer};
+
+#[cfg(feature = "render")]
+render_dispatch! {
+    MjIncludeBodyChildRenderer,
+    MjIncludeBodyChild,
+    Comment(crate::comment::Comment, ()) => |c, e| Renderer::new(c, e, ()),
+    MjAccordion(crate::mj_accordion::MjAccordion, ()) => |c, e| Renderer::new(c, e, ()),
+    MjButton(crate::mj_button::MjButton, ()) => |c, e| Renderer::new(c, e, ()),
+    MjCarousel(crate::mj_carousel::MjCarousel, crate::mj_carousel::render::MjCarouselExtra) => |c, e| Renderer::new(c, e, crate::mj_carousel::render::MjCarouselExtra { id: c.generator.next_id() }),
+    MjColumn(crate::mj_column::MjColumn, crate::mj_column::render::MjColumnExtra<'root>) => |c, e| Renderer::new(c, e, crate::mj_column::render::MjColumnExtra { attributes: Map::default() }),
+    MjDivider(crate::mj_divider::MjDivider, ()) => |c, e| Renderer::new(c, e, ()),
+    MjGroup(crate::mj_group::MjGroup, ()) => |c, e| Renderer::new(c, e, ()),
+    MjHero(crate::mj_hero::MjHero, ()) => |c, e| Renderer::new(c, e, ()),
+    MjImage(crate::mj_image::MjImage, ()) => |c, e| Renderer::new(c, e, ()),
+    MjInclude(crate::mj_include::body::MjIncludeBody, ()) => |c, e| Renderer::new(c, e, ()),
+    MjNavbar(crate::mj_navbar::MjNavbar, crate::mj_navbar::render::MjNavbarExtra) => |c, e| Renderer::new(c, e, crate::mj_navbar::render::MjNavbarExtra { id: c.generator.next_id() }),
+    MjRaw(crate::mj_raw::MjRaw, ()) => |c, e| Renderer::new(c, e, ()),
+    MjSection(crate::mj_section::MjSection, ()) => |c, e| Renderer::new(c, e, ()),
+    MjSocial(crate::mj_social::MjSocial, ()) => |c, e| Renderer::new(c, e, ()),
+    MjSpacer(crate::mj_spacer::MjSpacer, ()) => |c, e| Renderer::new(c, e, ()),
+    MjTable(crate::mj_table::MjTable, ()) => |c, e| Renderer::new(c, e, ()),
+    MjText(crate::mj_text::MjText, ()) => |c, e| Renderer::new(c, e, ()),
+    MjWrapper(crate::mj_wrapper::MjWrapper, ()) => |c, e| Renderer::new(c, e, ()),
+    Node(crate::node::Node<crate::mj_body::MjBodyChild>, ()) => |c, e| Renderer::new(c, e, ()),
+    Text(crate::text::Text, ()) => |c, e| Renderer::new(c, e, ()),
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "json", derive(serde::Deserialize, serde::Serialize))]
 #[cfg_attr(feature = "json", serde(rename_all = "snake_case"))]

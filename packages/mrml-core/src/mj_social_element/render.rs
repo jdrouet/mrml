@@ -3,13 +3,14 @@ use std::borrow::Cow;
 use super::network::SocialNetwork;
 use super::{MjSocialElement, NAME};
 use crate::helper::size::{Pixel, Size};
+use crate::mj_raw::MjRawChildRenderer;
 use crate::prelude::hash::Map;
 use crate::prelude::render::*;
 
 const DEFAULT_ICON_ORIGIN: &str = "https://www.mailjet.com/images/theme/v1/icons/ico-social/";
 
 #[derive(Default)]
-struct MjSocialElementExtra<'a> {
+pub(crate) struct MjSocialElementExtra<'a> {
     attributes: Map<&'a str, &'a str>,
     network: Option<SocialNetwork>,
 }
@@ -209,7 +210,7 @@ impl<'root> Renderer<'root, MjSocialElement, MjSocialElementExtra<'root>> {
         td.render_open(&mut cursor.buffer)?;
         wrapper.render_open(&mut cursor.buffer)?;
         for child in self.element.children.iter() {
-            let renderer = child.renderer(self.context());
+            let renderer = MjRawChildRenderer::new(child, self.context());
             renderer.render(cursor)?;
         }
         wrapper.render_close(&mut cursor.buffer);
@@ -281,18 +282,28 @@ impl<'root> Render<'root> for Renderer<'root, MjSocialElement, MjSocialElementEx
     }
 }
 
+impl MjSocialElement {
+    pub(crate) fn new_renderer<'root>(
+        context: &'root RenderContext<'root>,
+        element: &'root Self,
+    ) -> Renderer<'root, Self, MjSocialElementExtra<'root>> {
+        let extra = MjSocialElementExtra::new(
+            element
+                .attributes
+                .get("name")
+                .and_then(|v| v.as_deref())
+                .and_then(SocialNetwork::find),
+        );
+        Renderer::new(context, element, extra)
+    }
+}
+
 impl<'render, 'root: 'render> Renderable<'render, 'root> for MjSocialElement {
     fn renderer(
         &'root self,
         context: &'root RenderContext<'root>,
     ) -> Box<dyn Render<'root> + 'render> {
-        let extra = MjSocialElementExtra::new(
-            self.attributes
-                .get("name")
-                .and_then(|v| v.as_deref())
-                .and_then(SocialNetwork::find),
-        );
-        Box::new(Renderer::new(context, self, extra))
+        Box::new(Self::new_renderer(context, self))
     }
 }
 

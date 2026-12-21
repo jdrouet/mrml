@@ -1,5 +1,6 @@
 use super::{MjTable, NAME};
 use crate::helper::size::Pixel;
+use crate::mj_body::MjBodyChildRenderer;
 use crate::mj_section::WithMjSectionBackground;
 use crate::prelude::render::*;
 
@@ -77,7 +78,7 @@ impl<'root> Render<'root> for Renderer<'root, MjTable, ()> {
             .maybe_add_attribute("width", self.attribute("width"));
         table.render_open(&mut cursor.buffer)?;
         for (index, child) in self.element.children.iter().enumerate() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjBodyChildRenderer::new(child, self.context());
             renderer.set_index(index);
             renderer.render(cursor)?;
         }

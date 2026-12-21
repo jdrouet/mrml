@@ -1,10 +1,11 @@
 use super::{MjColumn, NAME};
 use crate::helper::size::{Pixel, Size};
+use crate::mj_body::MjBodyChildRenderer;
 use crate::prelude::hash::Map;
 use crate::prelude::render::*;
 
-struct MjColumnExtra<'a> {
-    attributes: Map<&'a str, &'a str>,
+pub(crate) struct MjColumnExtra<'a> {
+    pub(crate) attributes: Map<&'a str, &'a str>,
 }
 
 impl<'root> Renderer<'root, MjColumn, MjColumnExtra<'root>> {
@@ -230,7 +231,7 @@ impl<'root> Renderer<'root, MjColumn, MjColumnExtra<'root>> {
 
         let mut index = 0;
         for child in self.element.children.iter() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjBodyChildRenderer::new(child, self.context());
             renderer.set_index(index);
             index += child.slot_count();
             renderer.set_raw_siblings(raw_siblings);

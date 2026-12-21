@@ -1,13 +1,19 @@
 use crate::comment::Comment;
 use crate::mj_accordion::MjAccordion;
 use crate::mj_button::MjButton;
+#[cfg(feature = "render")]
+use crate::mj_carousel::render::MjCarouselExtra;
 use crate::mj_carousel::MjCarousel;
+#[cfg(feature = "render")]
+use crate::mj_column::render::MjColumnExtra;
 use crate::mj_column::MjColumn;
 use crate::mj_divider::MjDivider;
 use crate::mj_group::MjGroup;
 use crate::mj_hero::MjHero;
 use crate::mj_image::MjImage;
 use crate::mj_include::body::MjIncludeBody;
+#[cfg(feature = "render")]
+use crate::mj_navbar::render::MjNavbarExtra;
 use crate::mj_navbar::MjNavbar;
 use crate::mj_raw::MjRaw;
 use crate::mj_section::MjSection;
@@ -18,7 +24,9 @@ use crate::mj_text::MjText;
 use crate::mj_wrapper::MjWrapper;
 use crate::node::Node;
 #[cfg(feature = "render")]
-use crate::prelude::render::{Render, RenderContext, Renderable};
+use crate::prelude::hash::Map;
+#[cfg(feature = "render")]
+use crate::prelude::render::{render_dispatch, Render, RenderContext, Renderable, Renderer};
 use crate::text::Text;
 
 #[derive(Clone, Debug)]
@@ -136,4 +144,30 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjBodyChild {
             Self::Text(elt) => elt.renderer(context),
         }
     }
+}
+
+#[cfg(feature = "render")]
+render_dispatch! {
+    MjBodyChildRenderer,
+    MjBodyChild,
+    Comment(Comment, ()) => |c, e| Renderer::new(c, e, ()),
+    MjAccordion(MjAccordion, ()) => |c, e| Renderer::new(c, e, ()),
+    MjButton(MjButton, ()) => |c, e| Renderer::new(c, e, ()),
+    MjCarousel(MjCarousel, MjCarouselExtra) => |c, e| Renderer::new(c, e, MjCarouselExtra { id: c.generator.next_id() }),
+    MjColumn(MjColumn, MjColumnExtra<'root>) => |c, e| Renderer::new(c, e, MjColumnExtra { attributes: Map::default() }),
+    MjDivider(MjDivider, ()) => |c, e| Renderer::new(c, e, ()),
+    MjGroup(MjGroup, ()) => |c, e| Renderer::new(c, e, ()),
+    MjHero(MjHero, ()) => |c, e| Renderer::new(c, e, ()),
+    MjInclude(MjIncludeBody, ()) => |c, e| Renderer::new(c, e, ()),
+    MjImage(MjImage, ()) => |c, e| Renderer::new(c, e, ()),
+    MjNavbar(MjNavbar, MjNavbarExtra) => |c, e| Renderer::new(c, e, MjNavbarExtra { id: c.generator.next_id() }),
+    MjRaw(MjRaw, ()) => |c, e| Renderer::new(c, e, ()),
+    MjSection(MjSection, ()) => |c, e| Renderer::new(c, e, ()),
+    MjSocial(MjSocial, ()) => |c, e| Renderer::new(c, e, ()),
+    MjSpacer(MjSpacer, ()) => |c, e| Renderer::new(c, e, ()),
+    MjTable(MjTable, ()) => |c, e| Renderer::new(c, e, ()),
+    MjText(MjText, ()) => |c, e| Renderer::new(c, e, ()),
+    MjWrapper(MjWrapper, ()) => |c, e| Renderer::new(c, e, ()),
+    Node(Node<MjBodyChild>, ()) => |c, e| Renderer::new(c, e, ()),
+    Text(Text, ()) => |c, e| Renderer::new(c, e, ()),
 }

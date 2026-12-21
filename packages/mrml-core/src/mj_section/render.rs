@@ -3,6 +3,7 @@ use std::str::FromStr;
 
 use super::{MjSection, NAME};
 use crate::helper::size::{Percent, Pixel};
+use crate::mj_body::MjBodyChildRenderer;
 use crate::prelude::render::*;
 
 fn is_horizontal_position(value: &str) -> bool {
@@ -346,7 +347,7 @@ pub trait SectionLikeRender<'root>: WithMjSectionBackground<'root> {
         cursor.buffer.end_conditional_tag();
         let mut index = 0;
         for child in self.children().iter() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjBodyChildRenderer::new(child, self.context());
             renderer.set_index(index);
             index += child.slot_count();
             renderer.set_siblings(siblings);

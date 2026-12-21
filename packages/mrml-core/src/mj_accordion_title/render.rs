@@ -2,8 +2,8 @@ use super::{MjAccordionTitle, NAME};
 use crate::prelude::hash::Map;
 use crate::prelude::render::*;
 
-struct MjAccordionTitleExtra<'a> {
-    attributes: Map<&'a str, &'a str>,
+pub(crate) struct MjAccordionTitleExtra<'a> {
+    pub(crate) attributes: Map<&'a str, &'a str>,
 }
 
 impl<'root> Renderer<'root, MjAccordionTitle, MjAccordionTitleExtra<'root>> {
@@ -33,7 +33,7 @@ impl<'root> Renderer<'root, MjAccordionTitle, MjAccordionTitleExtra<'root>> {
 
         td.render_open(&mut cursor.buffer)?;
         for child in self.element.children.iter() {
-            let renderer = child.renderer(self.context());
+            let renderer = Renderer::new(self.context(), child, ());
             renderer.render(cursor)?;
         }
         td.render_close(&mut cursor.buffer);

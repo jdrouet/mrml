@@ -1,5 +1,8 @@
 use super::{MjNavbar, MjNavbarChild, NAME};
+use crate::comment::Comment;
 use crate::helper::size::{Pixel, Size};
+use crate::mj_navbar_link::render::MjNavbarLinkExtra;
+use crate::mj_navbar_link::MjNavbarLink;
 use crate::prelude::render::*;
 
 impl<'render, 'root: 'render> Renderable<'render, 'root> for MjNavbarChild {
@@ -14,8 +17,15 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjNavbarChild {
     }
 }
 
-struct MjNavbarExtra {
-    id: String,
+render_dispatch! {
+    MjNavbarChildRenderer,
+    MjNavbarChild,
+    MjNavbarLink(MjNavbarLink, MjNavbarLinkExtra<'root>) => |c, e| Renderer::new(c, e, MjNavbarLinkExtra::default()),
+    Comment(Comment, ()) => |c, e| Renderer::new(c, e, ()),
+}
+
+pub(crate) struct MjNavbarExtra {
+    pub(crate) id: String,
 }
 
 impl<'root> Renderer<'root, MjNavbar, MjNavbarExtra> {
@@ -208,7 +218,7 @@ impl<'root> Render<'root> for Renderer<'root, MjNavbar, MjNavbarExtra> {
         cursor.buffer.end_conditional_tag();
 
         for child in self.element.children.iter() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjNavbarChildRenderer::new(child, self.context());
             renderer.maybe_add_extra_attribute("navbar-base-url", base_url);
             renderer.render(cursor)?;
         }
