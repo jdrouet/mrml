@@ -211,8 +211,18 @@ impl<'root> Renderer<'root, MjColumn, MjColumnExtra<'root>> {
             .set_style_table(Tag::table_presentation(), gutter)
             .add_attribute("width", "100%");
         let tbody = Tag::tbody();
-        let siblings = self.element.children.len();
-        let raw_siblings = self.element.children.iter().filter(|i| i.is_raw()).count();
+        let siblings = self
+            .element
+            .children
+            .iter()
+            .map(|child| child.slot_count())
+            .sum();
+        let raw_siblings = self
+            .element
+            .children
+            .iter()
+            .map(|child| child.raw_slot_count())
+            .sum();
         let current_width = self.current_width();
 
         table.render_open(&mut cursor.buffer)?;

@@ -76,13 +76,18 @@ impl<'root> Renderer<'root, MjGroup, ()> {
 
     fn render_children(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
         let current_width = self.current_width();
-        let siblings = self.element.children.len();
+        let siblings = self
+            .element
+            .children
+            .iter()
+            .map(|child| child.slot_count())
+            .sum();
         let raw_siblings = self
             .element
             .children
             .iter()
-            .filter(|item| item.is_raw())
-            .count();
+            .map(|child| child.raw_slot_count())
+            .sum();
 
         for (index, child) in self.element.children.iter().enumerate() {
             let mut renderer = child.renderer(self.context());

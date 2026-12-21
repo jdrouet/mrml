@@ -142,8 +142,18 @@ impl<'root> Renderer<'root, MjHero, ()> {
     }
 
     fn render_children(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
-        let siblings = self.element.children.len();
-        let raw_siblings = self.element.children.iter().filter(|c| c.is_raw()).count();
+        let siblings = self
+            .element
+            .children
+            .iter()
+            .map(|child| child.slot_count())
+            .sum();
+        let raw_siblings = self
+            .element
+            .children
+            .iter()
+            .map(|child| child.raw_slot_count())
+            .sum();
         for (index, child) in self.element.children.iter().enumerate() {
             let mut renderer = child.renderer(self.context());
             renderer.set_index(index);

@@ -50,6 +50,7 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjIncludeBodyChild 
 #[derive(Debug, Default)]
 pub(crate) struct MjIncludeRenderExtra {
     siblings_set: bool,
+    raw_siblings_set: bool,
 }
 
 impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, MjIncludeRenderExtra> {
@@ -80,30 +81,28 @@ impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, MjIncludeRenderExtr
 
     fn set_raw_siblings(&mut self, count: usize) {
         self.raw_siblings = count;
+        self.extra.raw_siblings_set = true;
     }
 
     fn render(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
-        let fragment_siblings = self.element.0.children.len();
-        let fragment_raw_siblings = self
-            .element
-            .0
-            .children
-            .iter()
-            .filter(|child| child.is_raw())
-            .count();
-        // The fragment takes the place of the `mj-include` in the child list
-        // of its parent: the single slot held by the include becomes as many
-        // slots as the fragment has children. Forwarding the fragment-internal
-        // counts instead would make, e.g., a column included inside a section
-        // believe it is the only column of that section.
+        // The parents count an `mj-include` as as many slots as its fragment
+        // has children (see `MjBodyChild::slot_count`), so the context they
+        // set already covers the fragment and is forwarded unchanged. A
+        // parent that sets no context at all (`mj-table`, `mj-button`) leaves
+        // the defaults, which is what inline children would keep as well.
+        // Forwarding the fragment-internal counts instead would make, e.g.,
+        // a column included inside a section believe it is the only column
+        // of that section.
         let siblings = if self.extra.siblings_set {
-            self.siblings.saturating_sub(1) + fragment_siblings
+            self.siblings
         } else {
-            // no context from the parent: inline children would keep the
-            // default value
             1
         };
-        let raw_siblings = self.raw_siblings + fragment_raw_siblings;
+        let raw_siblings = if self.extra.raw_siblings_set {
+            self.raw_siblings
+        } else {
+            0
+        };
         for (index, child) in self.element.0.children.iter().enumerate() {
             let mut renderer = child.renderer(self.context());
             renderer.set_index(self.index + index);

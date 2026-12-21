@@ -49,6 +49,34 @@ pub enum MjBodyChild {
 }
 
 #[cfg(feature = "render")]
+impl MjBodyChild {
+    /// Number of child slots the child takes in its parent child list: an
+    /// `mj-include` is replaced by the children of its fragment, so it
+    /// occupies as many slots as the fragment has children.
+    pub(crate) fn slot_count(&self) -> usize {
+        match self {
+            Self::MjInclude(include) => include.0.children.len(),
+            _ => 1,
+        }
+    }
+
+    /// Same as [`slot_count`](Self::slot_count), counting only the raw
+    /// slots: the raw children of an included fragment are raw slots of the
+    /// parent.
+    pub(crate) fn raw_slot_count(&self) -> usize {
+        match self {
+            Self::MjInclude(include) => include
+                .0
+                .children
+                .iter()
+                .filter(|child| child.is_raw())
+                .count(),
+            _ => usize::from(self.is_raw()),
+        }
+    }
+}
+
+#[cfg(feature = "render")]
 impl<'render, 'root: 'render> Renderable<'render, 'root> for MjBodyChild {
     fn is_raw(&self) -> bool {
         match self {
