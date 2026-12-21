@@ -53,6 +53,7 @@ impl MjBodyChild {
     /// Number of child slots the child takes in its parent child list: an
     /// `mj-include` is replaced by the children of its fragment, so it
     /// occupies as many slots as the fragment has children.
+    /// Mirrors `MjIncludeBodyChild::slot_count`.
     pub(crate) fn slot_count(&self) -> usize {
         match self {
             Self::MjInclude(include) => include.0.children.len(),

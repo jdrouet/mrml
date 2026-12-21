@@ -135,7 +135,7 @@ fn included_column_in_section_gets_section_width() {
         .all(|c| c == "mj-column-per-50"));
 }
 
-/// The parent counts the include slot as as many slots as the fragment has
+/// The parent counts the include slot as many slots as the fragment has
 /// children, so the parent's own inline siblings share the same total: an
 /// included two-column fragment next to one inline column renders three
 /// columns of a third, like the same three columns written inline.
@@ -204,9 +204,10 @@ fn included_columns_under_table_match_inline() {
         .all(|c| c == "mj-column-per-100"));
 }
 
-/// The raw context is gated like the sibling one: under a context-less
-/// parent, a fragment raw child (a comment is raw) must not eat the column
-/// slot and render it at `per-inf`.
+/// Guard for the raw gating (#743): under a context-less parent, a fragment
+/// raw child (a comment is raw) must not eat the column slot and render it
+/// at `per-inf`. Main happened to render `per-100` here by forwarding the
+/// fragment-internal counts, so this guards the fix rather than the old bug.
 #[test]
 fn included_raw_child_under_table_match_inline() {
     let included = render_with(

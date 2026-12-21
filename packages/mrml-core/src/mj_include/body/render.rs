@@ -43,17 +43,7 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjIncludeBodyChild 
     }
 }
 
-/// Tracks which render context values the parent actually set on the
-/// include, so the fragment children can receive the same values they
-/// would get written inline when the parent sets no context at all
-/// (`mj-table` sets only the index, `mj-button` nothing).
-#[derive(Debug, Default)]
-pub(crate) struct MjIncludeRenderExtra {
-    siblings_set: bool,
-    raw_siblings_set: bool,
-}
-
-impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, MjIncludeRenderExtra> {
+impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, ()> {
     fn raw_attribute(&self, _: &str) -> Option<&'root str> {
         None
     }
@@ -76,38 +66,27 @@ impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, MjIncludeRenderExtr
 
     fn set_siblings(&mut self, count: usize) {
         self.siblings = count;
-        self.extra.siblings_set = true;
     }
 
     fn set_raw_siblings(&mut self, count: usize) {
         self.raw_siblings = count;
-        self.extra.raw_siblings_set = true;
     }
 
     fn render(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
-        // The parents count an `mj-include` as as many slots as its fragment
-        // has children (see `MjBodyChild::slot_count`), so the context they
+        // The parents count an `mj-include` as many slots as its fragment
+        // has children (see `MjBodyChild::slot_count`) and offset the index
+        // of the following siblings by the same count, so the context they
         // set already covers the fragment and is forwarded unchanged. A
         // parent that sets no context at all (`mj-table`, `mj-button`) leaves
         // the defaults, which is what inline children would keep as well.
         // Forwarding the fragment-internal counts instead would make, e.g.,
         // a column included inside a section believe it is the only column
         // of that section.
-        let siblings = if self.extra.siblings_set {
-            self.siblings
-        } else {
-            1
-        };
-        let raw_siblings = if self.extra.raw_siblings_set {
-            self.raw_siblings
-        } else {
-            0
-        };
         for (index, child) in self.element.0.children.iter().enumerate() {
             let mut renderer = child.renderer(self.context());
             renderer.set_index(self.index + index);
-            renderer.set_siblings(siblings);
-            renderer.set_raw_siblings(raw_siblings);
+            renderer.set_siblings(self.siblings);
+            renderer.set_raw_siblings(self.raw_siblings);
             renderer.set_container_width(self.container_width);
             renderer.render(cursor)?;
         }
@@ -120,11 +99,7 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjIncludeBody {
         &'root self,
         context: &'root RenderContext<'root>,
     ) -> Box<dyn Render<'root> + 'render> {
-        Box::new(Renderer::new(
-            context,
-            self,
-            MjIncludeRenderExtra::default(),
-        ))
+        Box::new(Renderer::new(context, self, ()))
     }
 }
 
