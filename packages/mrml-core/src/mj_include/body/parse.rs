@@ -11,6 +11,7 @@ use crate::mj_divider::NAME as MJ_DIVIDER;
 use crate::mj_group::NAME as MJ_GROUP;
 use crate::mj_hero::NAME as MJ_HERO;
 use crate::mj_image::NAME as MJ_IMAGE;
+use crate::mj_include::NAME as MJ_INCLUDE;
 use crate::mj_navbar::NAME as MJ_NAVBAR;
 use crate::mj_raw::NAME as MJ_RAW;
 use crate::mj_section::NAME as MJ_SECTION;
@@ -45,6 +46,7 @@ impl ParseElement<MjIncludeBodyChild> for MrmlParser<'_> {
             MJ_GROUP => Ok(MjIncludeBodyChild::MjGroup(self.parse(cursor, tag)?)),
             MJ_HERO => Ok(MjIncludeBodyChild::MjHero(self.parse(cursor, tag)?)),
             MJ_IMAGE => Ok(MjIncludeBodyChild::MjImage(self.parse(cursor, tag)?)),
+            MJ_INCLUDE => Ok(MjIncludeBodyChild::MjInclude(self.parse(cursor, tag)?)),
             MJ_NAVBAR => Ok(MjIncludeBodyChild::MjNavbar(self.parse(cursor, tag)?)),
             MJ_RAW => Ok(MjIncludeBodyChild::MjRaw(self.parse(cursor, tag)?)),
             MJ_SECTION => Ok(MjIncludeBodyChild::MjSection(self.parse(cursor, tag)?)),
@@ -93,6 +95,9 @@ impl AsyncParseElement<MjIncludeBodyChild> for AsyncMrmlParser {
                 self.async_parse(cursor, tag).await?,
             )),
             MJ_IMAGE => Ok(MjIncludeBodyChild::MjImage(
+                self.async_parse(cursor, tag).await?,
+            )),
+            MJ_INCLUDE => Ok(MjIncludeBodyChild::MjInclude(
                 self.async_parse(cursor, tag).await?,
             )),
             MJ_NAVBAR => Ok(MjIncludeBodyChild::MjNavbar(

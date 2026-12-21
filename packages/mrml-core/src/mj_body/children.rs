@@ -56,7 +56,12 @@ impl MjBodyChild {
     /// Mirrors `MjIncludeBodyChild::slot_count`.
     pub(crate) fn slot_count(&self) -> usize {
         match self {
-            Self::MjInclude(include) => include.0.children.len(),
+            Self::MjInclude(include) => include
+                .0
+                .children
+                .iter()
+                .map(|child| child.slot_count())
+                .sum(),
             _ => 1,
         }
     }
@@ -70,8 +75,8 @@ impl MjBodyChild {
                 .0
                 .children
                 .iter()
-                .filter(|child| child.is_raw())
-                .count(),
+                .map(|child| child.raw_slot_count())
+                .sum(),
             _ => usize::from(self.is_raw()),
         }
     }
