@@ -30,8 +30,9 @@ impl<'root> SectionLikeRender<'root> for Renderer<'root, MjWrapper, ()> {
         let raw_siblings = self.get_raw_siblings();
         let current_width = self.current_width();
         let container_width = self.container_width.as_ref().map(|v| v.to_string());
-        for child in self.children().iter() {
+        for (index, child) in self.children().iter().enumerate() {
             let mut renderer = child.renderer(self.context());
+            renderer.set_index(index);
             renderer.set_siblings(siblings);
             renderer.set_raw_siblings(raw_siblings);
             renderer.set_container_width(current_width);

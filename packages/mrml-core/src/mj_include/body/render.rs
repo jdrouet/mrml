@@ -43,7 +43,16 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjIncludeBodyChild 
     }
 }
 
-impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, ()> {
+/// Tracks which render context values the parent actually set on the
+/// include, so the fragment children can receive the same values they
+/// would get written inline when the parent sets no context at all
+/// (`mj-table` sets only the index, `mj-button` nothing).
+#[derive(Debug, Default)]
+pub(crate) struct MjIncludeRenderExtra {
+    siblings_set: bool,
+}
+
+impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, MjIncludeRenderExtra> {
     fn raw_attribute(&self, _: &str) -> Option<&'root str> {
         None
     }
@@ -60,18 +69,44 @@ impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, ()> {
         self.container_width = width;
     }
 
+    fn set_index(&mut self, index: usize) {
+        self.index = index;
+    }
+
+    fn set_siblings(&mut self, count: usize) {
+        self.siblings = count;
+        self.extra.siblings_set = true;
+    }
+
+    fn set_raw_siblings(&mut self, count: usize) {
+        self.raw_siblings = count;
+    }
+
     fn render(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
-        let siblings = self.element.0.children.len();
-        let raw_siblings = self
+        let fragment_siblings = self.element.0.children.len();
+        let fragment_raw_siblings = self
             .element
             .0
             .children
             .iter()
             .filter(|child| child.is_raw())
             .count();
+        // The fragment takes the place of the `mj-include` in the child list
+        // of its parent: the single slot held by the include becomes as many
+        // slots as the fragment has children. Forwarding the fragment-internal
+        // counts instead would make, e.g., a column included inside a section
+        // believe it is the only column of that section.
+        let siblings = if self.extra.siblings_set {
+            self.siblings.saturating_sub(1) + fragment_siblings
+        } else {
+            // no context from the parent: inline children would keep the
+            // default value
+            1
+        };
+        let raw_siblings = self.raw_siblings + fragment_raw_siblings;
         for (index, child) in self.element.0.children.iter().enumerate() {
             let mut renderer = child.renderer(self.context());
-            renderer.set_index(index);
+            renderer.set_index(self.index + index);
             renderer.set_siblings(siblings);
             renderer.set_raw_siblings(raw_siblings);
             renderer.set_container_width(self.container_width);
@@ -86,7 +121,11 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjIncludeBody {
         &'root self,
         context: &'root RenderContext<'root>,
     ) -> Box<dyn Render<'root> + 'render> {
-        Box::new(Renderer::new(context, self, ()))
+        Box::new(Renderer::new(
+            context,
+            self,
+            MjIncludeRenderExtra::default(),
+        ))
     }
 }
 
@@ -169,6 +208,47 @@ mod tests {
         let fragment = "<mj-column><mj-text>hi</mj-text></mj-column>\n<!-- a comment -->";
         let (inlined, included) = render_via_include(fragment);
         html_compare::assert_similar(&inlined, &included);
+    }
+
+    // A column included inside a section shares the section child list
+    // with its inline siblings, so it must be counted as one of the
+    // section columns and not as the section's only one (issue 739).
+    #[test]
+    #[cfg(feature = "parse")]
+    fn forwards_parent_sibling_context() {
+        use crate::mjml::Mjml;
+        use crate::prelude::parser::memory_loader::MemoryIncludeLoader;
+        use crate::prelude::parser::ParserOptions;
+        use crate::prelude::render::RenderOptions;
+
+        let options = ParserOptions {
+            include_loader: Box::new(MemoryIncludeLoader::from(vec![(
+                "inc.mjml",
+                "<mj-column><mj-text>hi</mj-text></mj-column>",
+            )])),
+        };
+        let render = |template: &str| {
+            Mjml::parse_with_options(template, &options)
+                .unwrap()
+                .element
+                .render(&RenderOptions::default())
+                .unwrap()
+        };
+        let included = render(
+            r#"<mjml><mj-body><mj-section>
+                <mj-include path="inc.mjml" />
+                <mj-column><mj-text>yo</mj-text></mj-column>
+            </mj-section></mj-body></mjml>"#,
+        );
+        let inlined = render(
+            r#"<mjml><mj-body><mj-section>
+                <mj-column><mj-text>hi</mj-text></mj-column>
+                <mj-column><mj-text>yo</mj-text></mj-column>
+            </mj-section></mj-body></mjml>"#,
+        );
+        let per_50 = |html: &str| html.match_indices("mj-column-per-50\"").count();
+        assert_eq!(per_50(&inlined), 2);
+        assert_eq!(per_50(&included), per_50(&inlined));
     }
 
     #[test]

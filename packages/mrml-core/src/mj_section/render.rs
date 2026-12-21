@@ -341,8 +341,9 @@ pub trait SectionLikeRender<'root>: WithMjSectionBackground<'root> {
 
         tr.render_open(&mut cursor.buffer)?;
         cursor.buffer.end_conditional_tag();
-        for child in self.children().iter() {
+        for (index, child) in self.children().iter().enumerate() {
             let mut renderer = child.renderer(self.context());
+            renderer.set_index(index);
             renderer.set_siblings(siblings);
             renderer.set_raw_siblings(raw_siblings);
             renderer.set_container_width(current_width);
