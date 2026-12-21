@@ -326,11 +326,14 @@ pub trait SectionLikeRender<'root>: WithMjSectionBackground<'root> {
     }
 
     fn get_siblings(&self) -> usize {
-        self.children().len()
+        self.children().iter().map(|child| child.slot_count()).sum()
     }
 
     fn get_raw_siblings(&self) -> usize {
-        self.children().iter().filter(|elt| elt.is_raw()).count()
+        self.children()
+            .iter()
+            .map(|child| child.raw_slot_count())
+            .sum()
     }
 
     fn render_wrapped_children(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
@@ -341,8 +344,11 @@ pub trait SectionLikeRender<'root>: WithMjSectionBackground<'root> {
 
         tr.render_open(&mut cursor.buffer)?;
         cursor.buffer.end_conditional_tag();
+        let mut index = 0;
         for child in self.children().iter() {
             let mut renderer = child.renderer(self.context());
+            renderer.set_index(index);
+            index += child.slot_count();
             renderer.set_siblings(siblings);
             renderer.set_raw_siblings(raw_siblings);
             renderer.set_container_width(current_width);

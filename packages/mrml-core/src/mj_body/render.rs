@@ -50,14 +50,22 @@ impl<'root> Renderer<'root, MjBody, ()> {
             .element
             .children
             .iter()
-            .filter(|item| item.is_raw())
-            .count();
-        for (index, child) in self.element.children.iter().enumerate() {
+            .map(|child| child.raw_slot_count())
+            .sum();
+        let siblings = self
+            .element
+            .children
+            .iter()
+            .map(|child| child.slot_count())
+            .sum();
+        let mut index = 0;
+        for child in self.element.children.iter() {
             let mut renderer = child.renderer(self.context());
             renderer.set_container_width(element_width);
             renderer.set_index(index);
+            index += child.slot_count();
             renderer.set_raw_siblings(raw_siblings);
-            renderer.set_siblings(self.element.children.len());
+            renderer.set_siblings(siblings);
             renderer.render(cursor)?;
         }
         div.render_close(&mut cursor.buffer);
