@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1](https://github.com/jdrouet/mrml/compare/mrml-wasm-v2.0.0...mrml-wasm-v2.0.1) - 2026-12-22
+
+### Other
+
+- updated the following local packages: mrml
+
 ## [2.0.0](https://github.com/jdrouet/mrml/compare/mrml-wasm-v1.6.1...mrml-wasm-v2.0.0) - 2026-11-20
 
 ### Fixed

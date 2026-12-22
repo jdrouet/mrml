@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [8.0.0](https://github.com/jdrouet/mrml/compare/mrml-v7.0.0...mrml-v8.0.0) - 2026-12-22
+
+### Fixed
+
+- *(mrml-core)* parse mj-include inside an included fragment
+- *(mrml-core)* forward parent sibling context through mj-include
+
+### Other
+
+- *(mrml-core)* reduce allocations and formatting overhead in the Tag builder ([#759](https://github.com/jdrouet/mrml/pull/759))
+- *(mrml-core)* replace Box<dyn Render> with static enum dispatch ([#758](https://github.com/jdrouet/mrml/pull/758))
+- run mrml-core benchmarks with CodSpeed ([#748](https://github.com/jdrouet/mrml/pull/748))
+- *(deps)* Bump css-inline from 0.25.0 to 0.28.0 ([#736](https://github.com/jdrouet/mrml/pull/736))
+
 ## [7.0.0](https://github.com/jdrouet/mrml/compare/mrml-v6.0.1...mrml-v7.0.0) - 2026-11-20
 
 ### Fixed

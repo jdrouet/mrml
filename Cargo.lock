@@ -1607,7 +1607,7 @@ dependencies = [
 
 [[package]]
 name = "mrml"
-version = "7.0.0"
+version = "8.0.0"
 dependencies = [
  "async-trait",
  "codspeed-criterion-compat",
@@ -1634,7 +1634,7 @@ dependencies = [
 
 [[package]]
 name = "mrml-cli"
-version = "1.7.4"
+version = "1.7.5"
 dependencies = [
  "clap",
  "env_logger",
@@ -1646,7 +1646,7 @@ dependencies = [
 
 [[package]]
 name = "mrml-python"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "mrml",
  "pyo3",
@@ -1654,7 +1654,7 @@ dependencies = [
 
 [[package]]
 name = "mrml-wasm"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "mrml",
  "serde",
