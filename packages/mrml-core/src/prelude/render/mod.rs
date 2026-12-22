@@ -5,11 +5,13 @@ use crate::helper::size::{Pixel, Size};
 use crate::helper::spacing::Spacing;
 
 mod buffer;
+mod dispatch;
 mod header;
 mod options;
 mod tag;
 
 pub(crate) use buffer::*;
+pub(crate) use dispatch::render_dispatch;
 pub(crate) use header::*;
 pub use options::*;
 pub(crate) use tag::*;

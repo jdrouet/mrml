@@ -8,7 +8,7 @@ mod json;
 #[cfg(feature = "print")]
 mod print;
 #[cfg(feature = "render")]
-mod render;
+pub(crate) mod render;
 
 pub const NAME: &str = "mj-column";
 

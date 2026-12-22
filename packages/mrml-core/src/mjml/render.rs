@@ -12,7 +12,7 @@ impl<'root> Render<'root> for Renderer<'root, Mjml, ()> {
 
     fn render(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
         if let Some(body) = self.element.body() {
-            body.renderer(self.context).render(cursor)?;
+            Renderer::new(self.context, body, ()).render(cursor)?;
         } else {
             cursor.buffer.push_str("<body></body>");
         }
@@ -37,9 +37,9 @@ impl<'root> Render<'root> for Renderer<'root, Mjml, ()> {
             .push_attribute("xmlns:o", "urn:schemas-microsoft-com:office:office")?;
         cursor.buffer.close_tag();
         if let Some(head) = self.element.head() {
-            head.renderer(self.context).render(cursor)?;
+            Renderer::new(self.context, head, ()).render(cursor)?;
         } else {
-            MjHead::default().renderer(self.context).render(cursor)?;
+            Renderer::new(self.context, &MjHead::default(), ()).render(cursor)?;
         }
         cursor.buffer.push_str(body.as_ref());
         cursor.buffer.end_tag("html");

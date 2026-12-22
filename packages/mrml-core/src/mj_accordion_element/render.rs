@@ -1,5 +1,7 @@
 use super::{MjAccordionElement, NAME};
+use crate::mj_accordion_text::render::MjAccordionTextExtra;
 use crate::mj_accordion_text::MjAccordionText;
+use crate::mj_accordion_title::render::MjAccordionTitleExtra;
 use crate::mj_accordion_title::MjAccordionTitle;
 use crate::prelude::hash::Map;
 use crate::prelude::render::*;
@@ -17,21 +19,33 @@ const CHILDREN_ATTRIBUTES: [&str; 10] = [
     "icon-unwrapped-alt",
 ];
 
-struct MjAccordionElementExtra<'a> {
-    attributes: Map<&'a str, &'a str>,
+pub(crate) struct MjAccordionElementExtra<'a> {
+    pub(crate) attributes: Map<&'a str, &'a str>,
 }
 
 impl<'root> Renderer<'root, MjAccordionElement, MjAccordionElementExtra<'root>> {
     fn render_title(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
         if let Some(ref child) = self.element.children.title {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = Renderer::new(
+                self.context(),
+                child,
+                MjAccordionTitleExtra {
+                    attributes: Map::default(),
+                },
+            );
             CHILDREN_ATTRIBUTES.iter().for_each(|name| {
                 renderer.maybe_add_extra_attribute(name, self.attribute(name));
             });
             renderer.render(cursor)
         } else {
             let child = MjAccordionTitle::default();
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = Renderer::new(
+                self.context(),
+                &child,
+                MjAccordionTitleExtra {
+                    attributes: Map::default(),
+                },
+            );
             CHILDREN_ATTRIBUTES.iter().for_each(|name| {
                 renderer.maybe_add_extra_attribute(name, self.attribute(name));
             });
@@ -41,14 +55,26 @@ impl<'root> Renderer<'root, MjAccordionElement, MjAccordionElementExtra<'root>> 
 
     fn render_text(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
         if let Some(ref child) = self.element.children.text {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = Renderer::new(
+                self.context(),
+                child,
+                MjAccordionTextExtra {
+                    attributes: Map::default(),
+                },
+            );
             CHILDREN_ATTRIBUTES.iter().for_each(|name| {
                 renderer.maybe_add_extra_attribute(name, self.attribute(name));
             });
             renderer.render(cursor)
         } else {
             let child = MjAccordionText::default();
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = Renderer::new(
+                self.context(),
+                &child,
+                MjAccordionTextExtra {
+                    attributes: Map::default(),
+                },
+            );
             CHILDREN_ATTRIBUTES.iter().for_each(|name| {
                 renderer.maybe_add_extra_attribute(name, self.attribute(name));
             });

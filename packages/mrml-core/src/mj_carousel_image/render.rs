@@ -3,8 +3,8 @@ use crate::helper::size::Pixel;
 use crate::prelude::hash::Map;
 use crate::prelude::render::*;
 
-struct MjCarouselImageExtra<'a> {
-    attributes: Map<&'a str, &'a str>,
+pub(crate) struct MjCarouselImageExtra<'a> {
+    pub(crate) attributes: Map<&'a str, &'a str>,
 }
 
 impl<'root> Renderer<'root, MjCarouselImage, MjCarouselImageExtra<'root>> {

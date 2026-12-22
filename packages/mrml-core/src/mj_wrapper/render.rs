@@ -1,5 +1,6 @@
 use super::{MjWrapper, NAME};
 use crate::helper::size::Pixel;
+use crate::mj_body::MjBodyChildRenderer;
 use crate::mj_section::{SectionLikeRender, WithMjSectionBackground};
 use crate::prelude::render::*;
 
@@ -32,7 +33,7 @@ impl<'root> SectionLikeRender<'root> for Renderer<'root, MjWrapper, ()> {
         let container_width = self.container_width.as_ref().map(|v| v.to_string());
         let mut index = 0;
         for child in self.children().iter() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjBodyChildRenderer::new(child, self.context());
             renderer.set_index(index);
             index += child.slot_count();
             renderer.set_siblings(siblings);

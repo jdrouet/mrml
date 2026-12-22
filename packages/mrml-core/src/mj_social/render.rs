@@ -1,5 +1,8 @@
 use super::{MjSocial, MjSocialChild, NAME};
+use crate::comment::Comment;
 use crate::helper::size::{Pixel, Size};
+use crate::mj_social_element::render::MjSocialElementExtra;
+use crate::mj_social_element::MjSocialElement;
 use crate::prelude::render::*;
 
 impl<'render, 'root: 'render> Renderable<'render, 'root> for MjSocialChild {
@@ -12,6 +15,13 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjSocialChild {
             Self::Comment(elt) => elt.renderer(context),
         }
     }
+}
+
+render_dispatch! {
+    MjSocialChildRenderer,
+    MjSocialChild,
+    MjSocialElement(MjSocialElement, MjSocialElementExtra<'root>) => MjSocialElement::new_renderer,
+    Comment(Comment, ()) => |c, e| Renderer::new(c, e, ()),
 }
 
 const EXTRA_CONTAINER_KEY: [&str; 14] = [
@@ -90,7 +100,7 @@ impl Renderer<'_, MjSocial, ()> {
             cursor.buffer.end_conditional_tag();
             inner_table.render_open(&mut cursor.buffer)?;
             inner_tbody.render_open(&mut cursor.buffer)?;
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjSocialChildRenderer::new(child, self.context());
             renderer.set_index(index);
             child_attributes.iter().for_each(|(key, value)| {
                 renderer.add_extra_attribute(key, value);
@@ -118,7 +128,7 @@ impl Renderer<'_, MjSocial, ()> {
         table.render_open(&mut cursor.buffer)?;
         tbody.render_open(&mut cursor.buffer)?;
         for (index, child) in self.element.children.iter().enumerate() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjSocialChildRenderer::new(child, self.context());
             renderer.set_index(index);
             child_attributes.iter().for_each(|(key, value)| {
                 renderer.add_extra_attribute(key, value);

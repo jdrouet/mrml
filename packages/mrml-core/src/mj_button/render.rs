@@ -1,5 +1,6 @@
 use super::{MjButton, NAME};
 use crate::helper::size::Pixel;
+use crate::mj_body::MjBodyChildRenderer;
 use crate::prelude::render::*;
 
 impl<'root> Renderer<'root, MjButton, ()> {
@@ -29,7 +30,7 @@ impl<'root> Renderer<'root, MjButton, ()> {
 
     fn render_children(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
         for child in self.element.children.iter() {
-            let renderer = child.renderer(self.context());
+            let renderer = MjBodyChildRenderer::new(child, self.context());
             renderer.render(cursor)?;
         }
         Ok(())

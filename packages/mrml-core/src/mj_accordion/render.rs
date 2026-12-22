@@ -1,5 +1,9 @@
 use super::{MjAccordion, MjAccordionChild, NAME};
+use crate::comment::Comment;
 use crate::helper::size::{Pixel, Size};
+use crate::mj_accordion_element::render::MjAccordionElementExtra;
+use crate::mj_accordion_element::MjAccordionElement;
+use crate::prelude::hash::Map;
 use crate::prelude::render::*;
 
 const CHILDREN_ATTRIBUTES: [&str; 10] = [
@@ -113,7 +117,7 @@ impl<'root> Render<'root> for Renderer<'root, MjAccordion, ()> {
             .collect::<Vec<_>>();
 
         for child in self.element.children.iter() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjAccordionChildRenderer::new(child, self.context());
             children_attrs.iter().copied().for_each(|(key, value)| {
                 renderer.add_extra_attribute(key, value);
             });
@@ -144,6 +148,13 @@ impl<'render, 'root: 'render> Renderable<'render, 'root> for MjAccordionChild {
             Self::Comment(elt) => elt.renderer(context),
         }
     }
+}
+
+render_dispatch! {
+    MjAccordionChildRenderer,
+    MjAccordionChild,
+    MjAccordionElement(MjAccordionElement, MjAccordionElementExtra<'root>) => |c, e| Renderer::new(c, e, MjAccordionElementExtra { attributes: Map::default() }),
+    Comment(Comment, ()) => |c, e| Renderer::new(c, e, ()),
 }
 
 #[cfg(test)]

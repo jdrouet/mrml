@@ -1,4 +1,5 @@
 use super::{MjText, NAME};
+use crate::mj_raw::MjRawChildRenderer;
 use crate::prelude::render::*;
 
 impl<'root> Renderer<'root, MjText, ()> {
@@ -24,7 +25,7 @@ impl<'root> Renderer<'root, MjText, ()> {
         let root = self.set_style_text(Tag::div());
         root.render_open(&mut cursor.buffer)?;
         for child in self.element.children.iter() {
-            child.renderer(self.context()).render(cursor)?;
+            MjRawChildRenderer::new(child, self.context()).render(cursor)?;
         }
         root.render_close(&mut cursor.buffer);
         Ok(())

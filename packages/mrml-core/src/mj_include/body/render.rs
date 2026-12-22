@@ -1,5 +1,6 @@
 use super::{MjIncludeBody, MjIncludeBodyChild};
 use crate::helper::size::Pixel;
+use crate::mj_include::body::MjIncludeBodyChildRenderer;
 use crate::prelude::render::*;
 
 impl MjIncludeBodyChild {
@@ -114,7 +115,7 @@ impl<'root> Render<'root> for Renderer<'root, MjIncludeBody, ()> {
         // of that section.
         let mut index = self.index;
         for child in self.element.0.children.iter() {
-            let mut renderer = child.renderer(self.context());
+            let mut renderer = MjIncludeBodyChildRenderer::new(child, self.context());
             renderer.set_index(index);
             index += child.slot_count();
             renderer.set_siblings(self.siblings);
