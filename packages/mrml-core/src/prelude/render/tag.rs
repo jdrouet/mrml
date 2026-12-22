@@ -1,41 +1,44 @@
 use std::borrow::Cow;
-use std::fmt::Write;
 
 use super::RenderBuffer;
-use crate::prelude::hash::{Map, Set};
 
 #[derive(Default)]
 pub(super) struct Styles<'a>(Vec<(Cow<'a, str>, Cow<'a, str>)>);
 
-impl std::fmt::Debug for Styles<'_> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_char('"')?;
+impl Styles<'_> {
+    fn render(&self, b: &mut RenderBuffer) {
+        b.push_str(" style=\"");
         for (key, value) in self.0.iter() {
-            write!(f, "{key}:{value};")?;
+            b.push_str(key);
+            b.push(':');
+            b.push_str(value);
+            b.push(';');
         }
-        f.write_char('"')
+        b.push('"');
     }
 }
 
 #[derive(Default)]
-pub(super) struct Classes<'a>(Set<Cow<'a, str>>);
+pub(super) struct Classes<'a>(Vec<Cow<'a, str>>);
 
-impl std::fmt::Debug for Classes<'_> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_char('"')?;
-        for (i, c) in self.0.iter().enumerate() {
-            if i > 0 {
-                f.write_char(' ')?;
+impl Classes<'_> {
+    fn render(&self, b: &mut RenderBuffer) {
+        b.push_str(" class=\"");
+        for (index, class) in self.0.iter().enumerate() {
+            if index > 0 {
+                b.push(' ');
             }
-            f.write_str(c)?;
+            b.push_str(class);
         }
-        f.write_char('"')
+        b.push('"');
     }
 }
 
 pub(crate) struct Tag<'a> {
-    name: Cow<'a, str>,
-    attributes: Map<Cow<'a, str>, Cow<'a, str>>,
+    name: &'a str,
+    // insertion-ordered, values replaced in place on duplicate keys (same as
+    // IndexMap)
+    attributes: Vec<(Cow<'a, str>, Cow<'a, str>)>,
     classes: Classes<'a>,
     // in order to keep the style in the same order the've been added
     styles: Styles<'a>,
@@ -67,17 +70,20 @@ impl<'a> Tag<'a> {
         Self::new("div")
     }
 
-    pub fn new<N: Into<Cow<'a, str>>>(name: N) -> Self {
+    pub fn new(name: &'a str) -> Self {
         Self {
-            name: name.into(),
-            attributes: Map::default(),
+            name,
+            attributes: Vec::new(),
             classes: Default::default(),
             styles: Default::default(),
         }
     }
 
     pub fn add_class<C: Into<Cow<'a, str>>>(mut self, value: C) -> Self {
-        self.classes.0.insert(value.into());
+        let value = value.into();
+        if !self.classes.0.contains(&value) {
+            self.classes.0.push(value);
+        }
         self
     }
 
@@ -106,7 +112,11 @@ impl<'a> Tag<'a> {
         name: K,
         value: V,
     ) -> Self {
-        self.attributes.insert(name.into(), value.into());
+        let name = name.into();
+        match self.attributes.iter_mut().find(|entry| entry.0 == name) {
+            Some(entry) => entry.1 = value.into(),
+            None => self.attributes.push((name, value.into())),
+        }
         self
     }
 
@@ -145,35 +155,34 @@ impl<'a> Tag<'a> {
 }
 
 impl Tag<'_> {
-    fn render_opening(&self, b: &mut RenderBuffer) -> std::fmt::Result {
+    fn render_opening(&self, b: &mut RenderBuffer) {
         b.push('<');
-        b.push_str(&self.name);
+        b.push_str(self.name);
         for (key, value) in self.attributes.iter() {
-            b.push_attribute(key.as_ref(), value.as_ref())?;
+            b.push_attribute_value(key, value);
         }
         if !self.classes.0.is_empty() {
-            b.push_attribute("class", &self.classes)?;
+            self.classes.render(b);
         }
         if !self.styles.0.is_empty() {
-            b.push_attribute("style", &self.styles)?;
+            self.styles.render(b);
         }
-        Ok(())
     }
 
     pub fn render_open(&self, b: &mut RenderBuffer) -> std::fmt::Result {
-        self.render_opening(b)?;
+        self.render_opening(b);
         b.push('>');
         Ok(())
     }
 
     pub fn render_close(&self, b: &mut RenderBuffer) {
         b.push_str("</");
-        b.push_str(self.name.as_ref());
+        b.push_str(self.name);
         b.push('>');
     }
 
     pub fn render_closed(&self, b: &mut RenderBuffer) -> std::fmt::Result {
-        self.render_opening(b)?;
+        self.render_opening(b);
         b.push_str(" />");
         Ok(())
     }

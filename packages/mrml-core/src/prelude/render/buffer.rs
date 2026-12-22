@@ -1,7 +1,5 @@
 use std::fmt::Write;
 
-use super::{Classes, Styles};
-
 #[derive(Debug, Default)]
 pub(crate) struct RenderBuffer {
     inner: String,
@@ -33,18 +31,6 @@ impl<'a> std::fmt::Display for RenderAttribute<&'a str, &'a str> {
     }
 }
 
-impl<'a> std::fmt::Display for RenderAttribute<&'a str, &'a Classes<'a>> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}={:?}", self.0, self.1)
-    }
-}
-
-impl<'a> std::fmt::Display for RenderAttribute<&'a str, &'a Styles<'a>> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}={:?}", self.0, self.1)
-    }
-}
-
 impl<'a> std::fmt::Display for RenderAttribute<&'a str, Option<&'a str>> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self.1 {
@@ -66,6 +52,37 @@ impl RenderBuffer {
     #[inline]
     pub fn push(&mut self, value: char) {
         self.inner.push(value);
+    }
+
+    /// Writes ` key="value"` directly, without the `fmt::Write` machinery.
+    /// Fast path: values without `"` (the common case) are pushed in one go.
+    #[inline]
+    pub fn push_attribute_value(&mut self, key: &str, value: &str) {
+        self.inner.push(' ');
+        self.inner.push_str(key);
+        self.inner.push('=');
+        self.inner.push('"');
+        match value.find('"') {
+            None => self.inner.push_str(value),
+            Some(index) => {
+                self.inner.push_str(&value[..index]);
+                let mut rest = &value[index + 1..];
+                loop {
+                    self.inner.push_str("&quot;");
+                    match rest.find('"') {
+                        Some(index) => {
+                            self.inner.push_str(&rest[..index]);
+                            rest = &rest[index + 1..];
+                        }
+                        None => {
+                            self.inner.push_str(rest);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        self.inner.push('"');
     }
 
     #[inline]
