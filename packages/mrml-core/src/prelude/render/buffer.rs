@@ -54,35 +54,16 @@ impl RenderBuffer {
         self.inner.push(value);
     }
 
-    /// Writes ` key="value"` directly, without the `fmt::Write` machinery.
-    /// Fast path: values without `"` (the common case) are pushed in one go.
+    /// Writes ` key="value"` directly, without the `write!`/`Display` machinery
+    /// of [`push_attribute`](Self::push_attribute). Value escaping is shared with
+    /// the print path via [`write_attribute_value`](crate::prelude::write_attribute_value).
     #[inline]
-    pub fn push_attribute_value(&mut self, key: &str, value: &str) {
+    pub fn push_tag_attribute(&mut self, key: &str, value: &str) {
         self.inner.push(' ');
         self.inner.push_str(key);
         self.inner.push('=');
-        self.inner.push('"');
-        match value.find('"') {
-            None => self.inner.push_str(value),
-            Some(index) => {
-                self.inner.push_str(&value[..index]);
-                let mut rest = &value[index + 1..];
-                loop {
-                    self.inner.push_str("&quot;");
-                    match rest.find('"') {
-                        Some(index) => {
-                            self.inner.push_str(&rest[..index]);
-                            rest = &rest[index + 1..];
-                        }
-                        None => {
-                            self.inner.push_str(rest);
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        self.inner.push('"');
+        // infallible: `String`'s `fmt::Write` never fails
+        let _ = crate::prelude::write_attribute_value(&mut self.inner, value);
     }
 
     #[inline]

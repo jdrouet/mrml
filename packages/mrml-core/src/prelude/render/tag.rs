@@ -81,6 +81,7 @@ impl<'a> Tag<'a> {
 
     pub fn add_class<C: Into<Cow<'a, str>>>(mut self, value: C) -> Self {
         let value = value.into();
+        // linear scan: class lists are tiny
         if !self.classes.0.contains(&value) {
             self.classes.0.push(value);
         }
@@ -113,6 +114,8 @@ impl<'a> Tag<'a> {
         value: V,
     ) -> Self {
         let name = name.into();
+        // linear scan: a tag carries a handful of attributes at most, cheaper
+        // than hashing and bucket allocation
         match self.attributes.iter_mut().find(|entry| entry.0 == name) {
             Some(entry) => entry.1 = value.into(),
             None => self.attributes.push((name, value.into())),
@@ -159,7 +162,7 @@ impl Tag<'_> {
         b.push('<');
         b.push_str(self.name);
         for (key, value) in self.attributes.iter() {
-            b.push_attribute_value(key, value);
+            b.push_tag_attribute(key, value);
         }
         if !self.classes.0.is_empty() {
             self.classes.render(b);
@@ -202,5 +205,29 @@ impl Tag<'_> {
         buf.push_str(value);
         self.render_close(buf);
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_attribute_replaces_value_in_place() {
+        let tag = Tag::new("div")
+            .add_attribute("a", "1")
+            .add_attribute("b", "2")
+            .add_attribute("a", "3");
+        let mut buf = RenderBuffer::default();
+        tag.render_open(&mut buf).unwrap();
+        assert_eq!(buf.as_ref(), "<div a=\"3\" b=\"2\">");
+    }
+
+    #[test]
+    fn duplicate_class_is_deduped() {
+        let tag = Tag::new("div").add_class("a").add_class("b").add_class("a");
+        let mut buf = RenderBuffer::default();
+        tag.render_open(&mut buf).unwrap();
+        assert_eq!(buf.as_ref(), "<div class=\"a b\">");
     }
 }
