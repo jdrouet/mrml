@@ -5,11 +5,21 @@ use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
 use std::io::ErrorKind;
 use std::sync::Arc;
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Duration;
 
 use super::loader::IncludeLoaderError;
 #[cfg(feature = "async")]
 use crate::prelude::parser::loader::AsyncIncludeLoader;
 use crate::prelude::parser::loader::IncludeLoader;
+
+/// Timeout applied to every remote include fetch, covering DNS resolution,
+/// connection, response headers and body. ureq and reqwest both default to
+/// no timeout: a server that accepts the connection and then goes silent
+/// would block the parse forever. Unused on wasm32, where the browser
+/// performs the request and enforces its own timeout.
+#[cfg(not(target_arch = "wasm32"))]
+const FETCH_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub trait HttpFetcher: Default + Debug {
     fn fetch(
@@ -40,6 +50,7 @@ impl Default for BlockingReqwestFetcher {
         Self(
             reqwest::blocking::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())
+                .timeout(FETCH_TIMEOUT)
                 .build()
                 .expect("failed to build the http client"),
         )
@@ -87,10 +98,13 @@ pub struct AsyncReqwestFetcher(reqwest::Client);
 impl Default for AsyncReqwestFetcher {
     fn default() -> Self {
         let builder = reqwest::Client::builder();
-        // reqwest exposes no redirect policy on wasm: the browser performs the
-        // request and follows redirects itself.
+        // reqwest exposes no redirect policy nor timeout on wasm: the browser
+        // performs the request, follows redirects itself and enforces its own
+        // timeout.
         #[cfg(not(target_arch = "wasm32"))]
-        let builder = builder.redirect(reqwest::redirect::Policy::none());
+        let builder = builder
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(FETCH_TIMEOUT);
         Self(builder.build().expect("failed to build the http client"))
     }
 }
@@ -141,7 +155,11 @@ impl HttpFetcher for UreqFetcher {
         url: &str,
         headers: &HashMap<String, String>,
     ) -> Result<String, IncludeLoaderError> {
-        let req = ureq::get(url).config().max_redirects(0).build();
+        let req = ureq::get(url)
+            .config()
+            .max_redirects(0)
+            .timeout_global(Some(FETCH_TIMEOUT))
+            .build();
         let req = headers.iter().fold(req, |r, (key, value)| {
             r.header(key.as_str(), value.as_str())
         });

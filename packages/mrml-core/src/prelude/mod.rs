@@ -1,5 +1,6 @@
 use std::marker::PhantomData;
 
+pub mod attributes;
 #[cfg(feature = "json")]
 pub mod json;
 #[cfg(feature = "parse")]
@@ -82,7 +83,7 @@ pub(crate) fn is_void_element(tag: &str) -> bool {
     )
 }
 
-pub type AttributeMap = hash::Map<String, Option<String>>;
+pub use attributes::AttributeMap;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "json", derive(serde::Deserialize, serde::Serialize))]

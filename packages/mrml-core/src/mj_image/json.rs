@@ -1,11 +1,11 @@
 #[cfg(test)]
 mod tests {
     use crate::mj_image::MjImage;
-    use crate::prelude::hash::Map;
+    use crate::prelude::AttributeMap;
 
     #[test]
     fn serialize() {
-        let mut attrs = Map::default();
+        let mut attrs = AttributeMap::default();
         attrs.insert("href".to_string(), Some("https://jolimail.io".to_string()));
         let elt = MjImage::new(attrs, ());
         assert_eq!(
