@@ -1,7 +1,5 @@
 use std::fmt::Write;
 
-use super::{Classes, Styles};
-
 #[derive(Debug, Default)]
 pub(crate) struct RenderBuffer {
     inner: String,
@@ -33,18 +31,6 @@ impl<'a> std::fmt::Display for RenderAttribute<&'a str, &'a str> {
     }
 }
 
-impl<'a> std::fmt::Display for RenderAttribute<&'a str, &'a Classes<'a>> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}={:?}", self.0, self.1)
-    }
-}
-
-impl<'a> std::fmt::Display for RenderAttribute<&'a str, &'a Styles<'a>> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}={:?}", self.0, self.1)
-    }
-}
-
 impl<'a> std::fmt::Display for RenderAttribute<&'a str, Option<&'a str>> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self.1 {
@@ -66,6 +52,18 @@ impl RenderBuffer {
     #[inline]
     pub fn push(&mut self, value: char) {
         self.inner.push(value);
+    }
+
+    /// Writes ` key="value"` directly, without the `write!`/`Display` machinery
+    /// of [`push_attribute`](Self::push_attribute). Value escaping is shared with
+    /// the print path via [`write_attribute_value`](crate::prelude::write_attribute_value).
+    #[inline]
+    pub fn push_tag_attribute(&mut self, key: &str, value: &str) {
+        self.inner.push(' ');
+        self.inner.push_str(key);
+        self.inner.push('=');
+        // infallible: `String`'s `fmt::Write` never fails
+        let _ = crate::prelude::write_attribute_value(&mut self.inner, value);
     }
 
     #[inline]

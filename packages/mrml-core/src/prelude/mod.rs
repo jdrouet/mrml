@@ -50,6 +50,12 @@ pub(crate) fn write_attribute_value<W: std::fmt::Write>(
     f: &mut W,
     value: &str,
 ) -> std::fmt::Result {
+    // fast path: no `"` to escape (the common case)
+    if !value.contains('"') {
+        f.write_char('"')?;
+        f.write_str(value)?;
+        return f.write_char('"');
+    }
     f.write_char('"')?;
     for (index, part) in value.split('"').enumerate() {
         if index > 0 {
