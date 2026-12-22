@@ -1,4 +1,3 @@
-use crate::prelude::hash::Map;
 use crate::prelude::AttributeMap;
 
 #[cfg(feature = "json")]
@@ -18,7 +17,7 @@ impl MjAttributesElement {
     pub fn new(name: String) -> Self {
         Self {
             name,
-            attributes: Map::default(),
+            attributes: AttributeMap::default(),
         }
     }
 }

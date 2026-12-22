@@ -1,10 +1,9 @@
 use std::marker::PhantomData;
 
 use htmlparser::{StrSpan, Tokenizer};
-use indexmap::map::Entry;
 
 use self::loader::IncludeLoaderError;
-use super::hash::Map;
+use super::AttributeMap;
 
 #[cfg(feature = "http-loader-base")]
 pub mod http_loader;
@@ -350,12 +349,12 @@ impl<'opts> MrmlParser<'opts> {
     }
 }
 
-impl ParseAttributes<Map<String, Option<String>>> for MrmlParser<'_> {
+impl ParseAttributes<AttributeMap> for MrmlParser<'_> {
     fn parse_attributes(
         &self,
         cursor: &mut MrmlCursor<'_>,
         _tag: &StrSpan<'_>,
-    ) -> Result<Map<String, Option<String>>, Error> {
+    ) -> Result<AttributeMap, Error> {
         parse_attributes_map(cursor)
     }
 }
@@ -427,12 +426,12 @@ impl AsyncMrmlParser {
 }
 
 #[cfg(feature = "async")]
-impl ParseAttributes<Map<String, Option<String>>> for AsyncMrmlParser {
+impl ParseAttributes<AttributeMap> for AsyncMrmlParser {
     fn parse_attributes(
         &self,
         cursor: &mut MrmlCursor<'_>,
         _tag: &StrSpan<'_>,
-    ) -> Result<Map<String, Option<String>>, Error> {
+    ) -> Result<AttributeMap, Error> {
         parse_attributes_map(cursor)
     }
 }
@@ -460,18 +459,14 @@ impl AsyncParseChildren<String> for AsyncMrmlParser {
     }
 }
 
-pub(crate) fn parse_attributes_map(
-    cursor: &mut MrmlCursor<'_>,
-) -> Result<Map<String, Option<String>>, Error> {
-    let mut result = Map::default();
+pub(crate) fn parse_attributes_map(cursor: &mut MrmlCursor<'_>) -> Result<AttributeMap, Error> {
+    let mut result = AttributeMap::default();
     while let Some(attr) = cursor.next_attribute()? {
-        match result.entry(attr.qualified_name()) {
-            Entry::Vacant(slot) => {
-                slot.insert(attr.value.map(|inner| inner.to_string()));
-            }
-            Entry::Occupied(_) => {
-                cursor.add_warning(WarningKind::DuplicateAttribute, attr.span);
-            }
+        let name = attr.qualified_name();
+        if result.contains_key(&name) {
+            cursor.add_warning(WarningKind::DuplicateAttribute, attr.span);
+        } else {
+            result.push((name, attr.value.map(|inner| inner.to_string())));
         }
     }
     Ok(result)

@@ -1,10 +1,8 @@
-use std::hash::Hash;
 use std::marker::PhantomData;
 
 use serde::de::{MapAccess, Unexpected};
 use serde::ser::SerializeMap;
 
-use super::hash::Map;
 use super::{Component, StaticTag};
 
 pub trait JsonAttributes: serde::Serialize {
@@ -25,22 +23,6 @@ impl JsonAttributes for () {
         Self: Sized,
     {
         Ok(())
-    }
-}
-
-impl<K: Hash + Eq + Default + serde::Serialize, V: Default + serde::Serialize> JsonAttributes
-    for Map<K, V>
-{
-    #[inline]
-    fn has_attributes(&self) -> bool {
-        !self.is_empty()
-    }
-
-    fn try_from_serde<Err: serde::de::Error>(this: Option<Self>) -> Result<Self, Err>
-    where
-        Self: Sized,
-    {
-        Ok(this.unwrap_or_default())
     }
 }
 

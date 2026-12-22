@@ -7,6 +7,10 @@ mod parse;
 mod render;
 
 #[derive(Debug)]
+// The `Mjml` variant nests the whole document (its body children carry the
+// inline attribute maps), much larger than `Comment`; boxing it would cost an
+// allocation per document.
+#[allow(clippy::large_enum_variant)]
 enum RootChild {
     Mjml(Mjml),
     #[allow(dead_code)]

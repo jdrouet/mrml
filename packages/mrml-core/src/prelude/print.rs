@@ -1,7 +1,7 @@
 use std::fmt::{Debug, Display, Write};
 use std::marker::PhantomData;
 
-use crate::prelude::hash::Map;
+use crate::prelude::AttributeMap;
 
 pub(crate) trait PrintableAttributes {
     fn print<P: Printer>(&self, printer: &mut P) -> std::fmt::Result;
@@ -13,7 +13,7 @@ impl PrintableAttributes for () {
     }
 }
 
-impl PrintableAttributes for Map<String, Option<String>> {
+impl PrintableAttributes for AttributeMap {
     fn print<P: Printer>(&self, printer: &mut P) -> std::fmt::Result {
         for (name, value) in self.iter() {
             printer.push_attribute(name.as_str(), value.as_deref())?;

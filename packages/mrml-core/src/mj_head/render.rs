@@ -358,7 +358,7 @@ mod tests {
     use crate::mj_font::MjFont;
     use crate::mj_head::{MjHead, MjHeadChild};
     use crate::mj_include::head::{MjIncludeHead, MjIncludeHeadAttributes, MjIncludeHeadChild};
-    use crate::prelude::hash::Map;
+    use crate::prelude::AttributeMap;
 
     crate::should_render!(attributes_basic, "mj-attributes");
     crate::should_render!(style_basic, "mj-style");
@@ -371,7 +371,10 @@ mod tests {
                 MjHeadChild::MjAttributes(MjAttributes::new(
                     (),
                     vec![MjAttributesChild::MjAttributesAll(MjAttributesAll::new(
-                        Map::from_iter([(String::from("font-size"), Some(String::from("42px")))]),
+                        AttributeMap::from_iter([(
+                            String::from("font-size"),
+                            Some(String::from("42px")),
+                        )]),
                         (),
                     ))],
                 )),
@@ -383,7 +386,7 @@ mod tests {
                     vec![MjIncludeHeadChild::MjAttributes(MjAttributes::new(
                         (),
                         vec![MjAttributesChild::MjAttributesAll(MjAttributesAll::new(
-                            Map::from_iter([
+                            AttributeMap::from_iter([
                                 (String::from("font-size"), Some(String::from("21px"))),
                                 (String::from("text-align"), Some(String::from("center"))),
                             ]),
@@ -394,7 +397,10 @@ mod tests {
                 MjHeadChild::MjAttributes(MjAttributes::new(
                     (),
                     vec![MjAttributesChild::MjAttributesAll(MjAttributesAll::new(
-                        Map::from_iter([(String::from("text-align"), Some(String::from("right")))]),
+                        AttributeMap::from_iter([(
+                            String::from("text-align"),
+                            Some(String::from("right")),
+                        )]),
                         (),
                     ))],
                 )),
@@ -421,7 +427,7 @@ mod tests {
                         MjAttributesClass::new(
                             MjAttributesClassAttributes {
                                 name: String::from("foo"),
-                                others: Map::from_iter([(
+                                others: AttributeMap::from_iter([(
                                     String::from("font-size"),
                                     Some(String::from("42px")),
                                 )]),
@@ -441,7 +447,7 @@ mod tests {
                             MjAttributesChild::MjAttributesClass(MjAttributesClass::new(
                                 MjAttributesClassAttributes {
                                     name: String::from("foo"),
-                                    others: Map::from_iter([(
+                                    others: AttributeMap::from_iter([(
                                         String::from("font-size"),
                                         Some(String::from("21px")),
                                     )]),
@@ -451,7 +457,7 @@ mod tests {
                             MjAttributesChild::MjAttributesClass(MjAttributesClass::new(
                                 MjAttributesClassAttributes {
                                     name: String::from("bar"),
-                                    others: Map::from_iter([(
+                                    others: AttributeMap::from_iter([(
                                         String::from("text-align"),
                                         Some(String::from("center")),
                                     )]),
@@ -467,7 +473,7 @@ mod tests {
                         MjAttributesClass::new(
                             MjAttributesClassAttributes {
                                 name: String::from("bar"),
-                                others: Map::from_iter([(
+                                others: AttributeMap::from_iter([(
                                     String::from("text-align"),
                                     Some(String::from("left")),
                                 )]),
@@ -499,7 +505,7 @@ mod tests {
                     vec![MjAttributesChild::MjAttributesElement(
                         MjAttributesElement {
                             name: String::from("mj-text"),
-                            attributes: Map::from_iter([(
+                            attributes: AttributeMap::from_iter([(
                                 String::from("font-size"),
                                 Some(String::from("42px")),
                             )]),
@@ -516,7 +522,7 @@ mod tests {
                         vec![MjAttributesChild::MjAttributesElement(
                             MjAttributesElement {
                                 name: String::from("mj-text"),
-                                attributes: Map::from_iter([
+                                attributes: AttributeMap::from_iter([
                                     (String::from("font-size"), Some(String::from("21px"))),
                                     (String::from("text-align"), Some(String::from("center"))),
                                 ]),
@@ -529,7 +535,7 @@ mod tests {
                     vec![MjAttributesChild::MjAttributesElement(
                         MjAttributesElement {
                             name: String::from("mj-text"),
-                            attributes: Map::from_iter([(
+                            attributes: AttributeMap::from_iter([(
                                 String::from("text-align"),
                                 Some(String::from("left")),
                             )]),

@@ -1,14 +1,14 @@
 use htmlparser::StrSpan;
 
 use super::MjAttributesElement;
-use crate::prelude::hash::Map;
 use crate::prelude::parser::{parse_attributes_map, Error, MrmlCursor, MrmlParser, ParseElement};
 #[cfg(feature = "async")]
 use crate::prelude::parser::{AsyncMrmlParser, AsyncParseElement};
+use crate::prelude::AttributeMap;
 
 #[inline]
 fn parse<'a>(cursor: &mut MrmlCursor<'a>, tag: StrSpan<'a>) -> Result<MjAttributesElement, Error> {
-    let attributes: Map<String, Option<String>> = parse_attributes_map(cursor)?;
+    let attributes: AttributeMap = parse_attributes_map(cursor)?;
     let ending = cursor.assert_element_end()?;
     if !ending.empty {
         cursor.assert_element_close()?;
